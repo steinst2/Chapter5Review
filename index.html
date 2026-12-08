@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tissue Scope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom game the teacher hosts on a projector, students answer on their own devices
+   IDEA the microscope: every question is a stained slide seen through a round eyepiece
+   PICTURE the eyepiece field with the micrograph, about 45% of the host screen
+   COLOUR plum-black stage, eosin pink, hematoxylin purple; four bold answer colours
+   TYPE Outfit 800 + Atkinson Hyperlegible
+   LAYOUT host: eyepiece left, prompt and 2x2 answers right; phone: small eyepiece, prompt, four big answer buttons */
+:root{color-scheme:dark;--bg:#1d0d24;--panel:#2b1535;--line:#4a2b55;--ink:#fff;--soft:#dcc8e4;--pink:#ff8fc0;--ta:#d33a73;--tb:#6f4fe0;--tc:#0d8f7d;--td:#b8690a;--ok:#2fd17a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip;min-height:100vh;min-height:100svh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:14px 10px;max-width:1320px;margin:auto}
+.brand{display:flex;align-items:baseline;gap:14px}
+.brand h1{font:800 24px/1 Outfit,sans-serif;margin:0;letter-spacing:-.02em}
+.brand span{color:var(--soft);font-size:15px;white-space:nowrap}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.team{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 10px}
+.team input{background:none;border:0;width:7.5em;font-size:15px;padding:4px 0}
+.team .sc{font:800 22px/1 Outfit,sans-serif;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.team button{width:34px;height:34px;border-radius:9px;border:0;background:#4a2b55;font:700 18px/1 Outfit,sans-serif}
+.team button.plus{background:var(--pink);color:#2a0f2e}
+.team.lead{border-color:var(--pink)}
+.livechip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px}
+.livechip b{font:800 22px/1 Outfit,sans-serif;color:var(--pink);letter-spacing:.06em}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:42px}
+.bar{height:8px;background:#341a3e;max-width:1320px;margin:0 auto;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);width:100%;transition:width .1s linear}
+.bar.low i{background:#ffcf4d}
+.stage{display:grid;gap:clamp(18px,3vw,44px);max-width:1320px;margin:auto;padding-block:clamp(16px,2.5vw,32px)}
+@media(min-width:880px){.stage{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+.scope{width:100%;max-width:min(540px,62vh);aspect-ratio:1;margin:auto;position:relative}
+.scope svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 40px rgba(255,120,190,.18))}
+.scope svg.in{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.scope svg.in{animation:none}.bar i{transition:none}}
+.inset{position:absolute;left:0;bottom:0;width:34%;text-align:center;font:700 14px/1.2 Outfit,sans-serif;color:var(--soft)}
+.inset svg{filter:none}
+.clock{position:absolute;right:2%;top:2%;width:64px;height:64px;border-radius:50%;background:var(--bg);border:3px solid var(--pink);display:grid;place-items:center;font:800 26px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.clock.low{border-color:#ffcf4d;color:#ffcf4d}
+.clock.out{font-size:13px;text-align:center;line-height:1.1}
+.kind{color:var(--pink);font:700 17px/1.2 Outfit,sans-serif;margin:0 0 8px}
+.prompt{font:800 clamp(26px,3.2vw,42px)/1.1 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 22px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;min-height:88px;padding:14px 16px;border:0;border-radius:16px;background:var(--tc0);font:700 clamp(17px,1.5vw,21px)/1.2 Outfit,sans-serif;transition:opacity .2s,transform .15s;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.tile:hover{transform:translateY(-2px)}
+.tile:active{transform:translateY(1px)}
+.tile b{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:19px}
+.tile span{flex:1}
+.tile em{flex:none;font:800 24px/1 Outfit,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.tile.dim{opacity:.22}
+.tile.ok{outline:4px solid #fff;outline-offset:3px}
+.tile.ok b{background:#fff;color:#1d0d24}
+.tile.no{opacity:.55;text-decoration:line-through}
+.why{min-height:3.2em;margin:18px 0 0;color:var(--soft);font-size:18px}
+.why strong{color:#fff}
+.board{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px;max-width:520px}
+.board li{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-radius:10px;background:var(--panel);font:700 18px/1.3 Outfit,sans-serif}
+.board li span:last-child{font-variant-numeric:tabular-nums}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go{background:var(--pink);color:#2a0f2e;border:0;border-radius:12px;padding:10px 22px;font:800 18px/1 Outfit,sans-serif;min-height:48px}
+.foot{max-width:1320px;margin:auto;color:#a98fb3;font-size:14px;padding-block:6px 24px}
+kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--soft)}
+.over{position:fixed;inset:0;background:rgba(18,6,22,.9);display:grid;place-items:center;padding:20px;z-index:5;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px);width:min(560px,100%)}
+.card.wide{width:min(900px,100%)}
+.card h2{font:800 32px/1.1 Outfit,sans-serif;margin:0 0 18px;letter-spacing:-.02em}
+.card h3{font:700 16px/1.2 Outfit,sans-serif;margin:18px 0 8px;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);min-height:40px}
+.seg input:checked+span{background:var(--pink);color:#2a0f2e;border-color:var(--pink);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid #fff}
+.tl{display:grid;gap:6px}
+.tl div{display:flex;gap:6px}
+.tl input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.tl button{border:1px solid var(--line);background:none;border-radius:10px;width:42px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.final{list-style:none;padding:0;margin:0 0 8px}
+.final li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font:700 20px/1.2 Outfit,sans-serif}
+.final li:first-child{font-size:28px;color:var(--pink)}
+.joinbig{display:grid;gap:18px}
+@media(min-width:720px){.joinbig{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.url{font:700 clamp(20px,2.4vw,28px)/1.2 Outfit,sans-serif;overflow-wrap:anywhere;margin:4px 0 14px}
+.code{font:800 clamp(64px,9vw,120px)/1 Outfit,sans-serif;letter-spacing:.08em;color:var(--pink)}
+.names{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:120px}
+.names span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:16px}
+.muted{color:var(--soft)}
+.err{color:#ffcf4d;min-height:1.5em;margin:8px 0 0}
+/* landing and student screens */
+.land{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding-block:24px}
+.land .card{text-align:left}
+.land h1{font:800 clamp(40px,8vw,64px)/1 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.field{display:grid;gap:6px;margin-top:14px}
+.field input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:20px}
+#codeIn{font:800 30px/1 Outfit,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.play{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:14px;padding-block:max(14px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-bottom,0px));max-width:640px;margin:auto}
+.phead{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--soft);font-size:15px}
+.phead b{color:#fff;font:800 18px/1 Outfit,sans-serif}
+.pscope{width:min(220px,50vw);aspect-ratio:1;margin:0 auto}
+.pscope svg{width:100%;height:100%;display:block}
+.pprompt{font:800 22px/1.15 Outfit,sans-serif;margin:0;text-align:center}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;max-height:420px}
+.ptiles .tile{min-height:96px;font-size:17px;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.ptiles .tile.sel{outline:4px solid #fff;outline-offset:2px}
+.big{text-align:center;margin:auto 0;display:grid;gap:10px;justify-items:center}
+.big h2{font:800 clamp(34px,9vw,52px)/1.05 Outfit,sans-serif;margin:0;letter-spacing:-.02em}
+.big p{margin:0;font-size:19px;color:var(--soft)}
+.big .pts{font:800 44px/1 Outfit,sans-serif;color:var(--ok)}
+.big.wrong .pts{color:#ffcf4d}
+@media(max-width:600px){.tiles{grid-template-columns:1fr}.tile{min-height:60px}.scope{max-width:300px}.brand h1{font-size:20px}.clock{width:52px;height:52px;font-size:21px}.team input{width:5.5em}}
+</style>
+</head>
+<body>
+
+<!-- ===== Landing: students join here; teachers tap Host ===== -->
+<section class="land pad" id="landing" hidden>
+  <form class="card" id="joinForm" autocomplete="off">
+    <h1>Tissue Scope</h1>
+    <p class="muted" style="margin:0">Join the class game. Your teacher has the code on the big screen.</p>
+    <label class="field"><span>Game code</span><input id="codeIn" maxlength="4" inputmode="text" autocapitalize="characters" placeholder="ABCD" required></label>
+    <label class="field"><span>Your name</span><input id="nameIn" maxlength="16" placeholder="First name" required></label>
+    <p class="err" id="joinErr"></p>
+    <div class="row" style="margin-top:8px"><button class="go" type="submit" id="joinBtn">Join game</button></div>
+    <p class="muted" style="margin:26px 0 0;font-size:15px">Teacher? <a href="#host" style="color:var(--pink)">Host a game</a></p>
+  </form>
+</section>
+
+<!-- ===== Student device screen ===== -->
+<section class="play pad" id="play" hidden>
+  <div class="phead"><span id="pName"></span><span id="pScore"></span></div>
+  <div id="pBody" style="display:contents"></div>
+</section>
+
+<!-- ===== Host screen ===== -->
+<div id="host" hidden>
+<header class="pad"><div class="top">
+  <div class="brand"><h1>Tissue Scope</h1><span id="prog">Question 1 of 20</span></div>
+  <div class="teams"><div class="teams" id="teams"></div><button class="ghost" id="setupBtn">Setup</button></div>
+</div>
+<div class="bar" id="bar"><i id="barFill"></i></div></header>
+
+<main class="pad"><div class="stage">
+  <div class="scope"><div id="pic"></div><div class="inset" id="inset" hidden></div><div class="clock" id="clock">15</div></div>
+  <section>
+    <p class="kind" id="kind">Name the tissue</p>
+    <h2 class="prompt" id="prompt">What tissue is under the microscope?</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="why" id="why"></div>
+    <div class="ctrl">
+      <button class="go" id="mainBtn">Reveal answer</button>
+      <button class="ghost" id="timerBtn">Start timer</button>
+      <button class="ghost" id="backBtn">Back</button>
+    </div>
+  </section>
+</div></main>
+<p class="foot pad" id="foot"><kbd>Space</kbd> reveal, then next · <kbd>A</kbd>–<kbd>D</kbd> lock in the class's answer · <kbd>1</kbd>–<kbd>6</kbd> give a team a point · <kbd>P</kbd> pause timer · <kbd>←</kbd> back. Micrographs come from open educational image libraries; the small diagram shown on reveal is a simplified drawing.</p>
+
+<div class="over" id="setup" hidden><form class="card" id="setupForm">
+  <h2>Game setup</h2>
+  <h3>Players</h3>
+  <div class="seg"><label><input type="radio" name="play" id="g-live" value="live"><span>Students' devices</span></label><label><input type="radio" name="play" id="g-teams" value="teams"><span>Teams on this screen</span></label></div>
+  <h3>Round</h3>
+  <div class="seg"><label><input type="radio" name="mode" id="m-mix" value="mix"><span>Mixed</span></label><label><input type="radio" name="mode" id="m-pic" value="pic"><span>Pictures only</span></label><label><input type="radio" name="mode" id="m-clue" value="clue"><span>Clues only</span></label></div>
+  <h3>Pictures</h3>
+  <div class="seg"><label><input type="radio" name="style" id="p-micro" value="micro"><span>Micrographs</span></label><label><input type="radio" name="style" id="p-draw" value="draw"><span>Drawings</span></label></div>
+  <h3>Questions</h3>
+  <div class="seg"><label><input type="radio" name="count" id="c-10" value="10"><span>10</span></label><label><input type="radio" name="count" id="c-20" value="20"><span>20</span></label><label><input type="radio" name="count" id="c-0" value="0"><span>All</span></label></div>
+  <h3>Timer per question</h3>
+  <div class="seg"><label><input type="radio" name="secs" id="t-0" value="0"><span>Off</span></label><label><input type="radio" name="secs" id="t-10" value="10"><span>10s</span></label><label><input type="radio" name="secs" id="t-15" value="15"><span>15s</span></label><label><input type="radio" name="secs" id="t-20" value="20"><span>20s</span></label><label><input type="radio" name="secs" id="t-30" value="30"><span>30s</span></label></div>
+  <div id="teamBox">
+    <h3>Teams</h3>
+    <div class="tl" id="teamList"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="addTeam">Add team</button></div>
+  </div>
+  <div class="row"><button class="go" type="submit">Start new game</button><button type="button" class="ghost" id="closeSetup">Cancel</button></div>
+</form></div>
+
+<div class="over" id="lobby" hidden><div class="card wide">
+  <div class="joinbig">
+    <div>
+      <h2 style="margin-bottom:6px">Join the game</h2>
+      <p class="muted" style="margin:0">On your phone or laptop, go to</p>
+      <p class="url" id="joinUrl"></p>
+      <p class="muted" style="margin:0">and enter the code</p>
+      <div class="code" id="lobbyCode">····</div>
+      <p class="err" id="hostErr"></p>
+    </div>
+    <div>
+      <h3 style="margin-top:0" id="lobbyCount">Waiting for players…</h3>
+      <div class="names" id="lobbyNames"></div>
+    </div>
+  </div>
+  <div class="row"><button class="go" id="lobbyStart">Start game</button><button class="ghost" id="lobbySetup">Setup</button></div>
+</div></div>
+
+<div class="over" id="end" hidden><div class="card">
+  <h2>Final scores</h2>
+  <ul class="final" id="final"></ul>
+  <div class="row"><button class="go" id="again">Play again</button><button class="ghost" id="endSetup">Setup</button></div>
+</div></div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ---------- drawings ---------- */
+const C={cyto:'#f2a2c6',cyto2:'#d679a6',nuc:'#4b2a8c',nuc2:'#6c4bb2',ct:'#fad6e6',fib:'#ea8db8',white:'#fff6fa',lum:'#fffafd'};
+let uid=0,s=1;
+const R=()=>(s=s*16807%2147483647)/2147483647;
+const f1=n=>(+n).toFixed(1);
+const E=(x,y,rx,ry,f,r=0)=>`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rx}" ry="${ry}" fill="${f}"${r?` transform="rotate(${f1(r)} ${f1(x)} ${f1(y)})"`:''}/>`;
+const bg=c=>`<rect width="300" height="300" fill="${c}"/>`;
+function ct(y0,n){let o=`<rect y="${y0}" width="300" height="${300-y0}" fill="${C.ct}"/>`;for(let i=0;i<n;i++){const x=R()*300,y=y0+10+R()*(290-y0);o+=`<path d="M${f1(x-40)} ${f1(y)} q20 -9 40 0 t40 0" fill="none" stroke="${C.fib}" stroke-width="3"/>`;if(i%2)o+=E(x+R()*30,y+7,6,2.6,C.nuc2,R()*30-15)}if(y0>0)o+=`<line x1="0" x2="300" y1="${y0}" y2="${y0}" stroke="#a24f80" stroke-width="3"/>`;return o}
+function row(y,h,w,rx,nx,ny,ny0=.5){let o='',x=-R()*w;for(;x<300;x+=w){o+=`<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="${rx}" fill="${C.cyto}" stroke="${C.cyto2}" stroke-width="2"/>`;if(nx)o+=E(x+w/2,y+h*ny0,nx,ny,C.nuc)}return o}
+function tall(y0,h,w,extra){let o='',x=-R()*w,i=0;for(;x<300;x+=w,i++){o+=`<rect x="${f1(x)}" y="${y0-h}" width="${w}" height="${h}" fill="${C.cyto}" stroke="${C.cyto2}" stroke-width="2"/>`+extra(x,i)}return o}
+function ring(cx,cy,r1,r2,n,nr,off=0){let o='';const P=(r,a)=>`${f1(cx+r*Math.cos(a))},${f1(cy+r*Math.sin(a))}`;for(let i=0;i<n;i++){const a1=(i+off)/n*6.2832,a2=(i+1+off)/n*6.2832,m=(a1+a2)/2,rm=(r1+r2)/2;o+=`<polygon points="${P(r1,a1)} ${P(r2,a1)} ${P(r2,a2)} ${P(r1,a2)}" fill="${C.cyto}" stroke="${C.cyto2}" stroke-width="2"/>`+E(cx+rm*Math.cos(m),cy+rm*Math.sin(m),nr,nr*.9,C.nuc)}return o}
+const goblet=(x,y)=>`<path d="M${f1(x)} ${y} c-15 12 -15 52 0 72 c15 -20 15 -60 0 -72Z" fill="${C.white}" stroke="#c98fb0" stroke-width="1.5"/>`;
+const stripes=(id,op)=>`<defs><pattern id="${id}" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#ea8dba"/><rect width="3" height="10" fill="#b9508a" opacity="${op}"/></pattern></defs>`;
+const D={
+ss:()=>bg(C.lum)+ct(170,12)+(()=>{let o='',x=-R()*72;for(;x<300;x+=72)o+=`<path d="M${f1(x)} 170 V160 Q${f1(x+36)} 150 ${f1(x+72)} 160 V170Z" fill="${C.cyto}" stroke="${C.cyto2}" stroke-width="2"/>`+E(x+36,159,19,6.5,C.nuc);return o})(),
+sc:()=>ct(0,22)+ring(150,150,46,92,12,10)+`<circle cx="150" cy="150" r="46" fill="${C.lum}"/>`,
+col:()=>bg(C.lum)+ct(232,8)+tall(232,138,26,(x,i)=>{let o='';for(let m=3;m<26;m+=4)o+=`<line x1="${f1(x+m)}" x2="${f1(x+m)}" y1="94" y2="87" stroke="#b25a8c" stroke-width="1.6"/>`;if(i%5==2)o+=goblet(x+13,98);return o+E(x+13,200,7,15,C.nuc)}),
+ps:()=>bg(C.lum)+ct(238,8)+tall(238,146,24,(x,i)=>{let o='';for(let m=3;m<24;m+=4)o+=`<path d="M${f1(x+m)} 92 q4 -8 -1 -17" fill="none" stroke="#a24f80" stroke-width="1.5"/>`;if(i%4==1)o+=goblet(x+12,96);return o+E(x+12,216-(i*2%3)*36,7,12,C.nuc)}),
+ssq:()=>{let o=bg(C.lum)+ct(262,6),y=262;[[22,20,6,7],[22,26,7,7],[20,32,8,6],[16,40,9,5],[12,52,10,3.5],[9,64,10,2.5],[7,80,10,2]].forEach(([h,w,nx,ny])=>{y-=h;o+=row(y,h,w,Math.min(6,h/3),nx,ny)});return o},
+scu:()=>ct(0,22)+ring(150,150,70,106,16,8,.5)+ring(150,150,36,70,11,8)+`<circle cx="150" cy="150" r="36" fill="${C.lum}"/>`,
+sco:()=>bg(C.lum)+ct(246,8)+row(222,24,24,4,7,7)+row(136,86,22,0,6,13,.72),
+tr:()=>bg(C.lum)+ct(262,6)+row(236,26,26,9,7,7)+row(210,26,28,10,7,7)+row(184,26,30,11,7,7)+(()=>{let o='',x=-R()*52;for(;x<300;x+=52)o+=`<rect x="${f1(x)}" y="146" width="52" height="44" rx="22" fill="${C.cyto}" stroke="${C.cyto2}" stroke-width="2"/>`+E(x+18,166,6,6,C.nuc)+E(x+35,169,6,6,C.nuc);return o})(),
+ad:()=>{let o=bg('#efb3cd');for(let j=-1;j<7;j++)for(let i=-1;i<6;i++){const x=i*66+(j&1)*33+R()*10,y=j*56+R()*10,r=33+R()*6;o+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${C.white}" stroke="#d2709f" stroke-width="3.5"/>`;if(R()<.35){const a=R()*6.283;o+=E(x+(r-3)*Math.cos(a),y+(r-3)*Math.sin(a),9,3.5,C.nuc,a*57.3+90)}}return o},
+ar:()=>{let o=bg('#fbe4ef');for(let i=0;i<11;i++){const x=R()*300,y=R()*300;o+=`<path d="M${f1(x-90)} ${f1(y)} c30 -18 60 18 90 0 s60 -18 90 0" transform="rotate(${f1(R()*180)} ${f1(x)} ${f1(y)})" fill="none" stroke="#ee93bd" stroke-width="${f1(6+R()*4)}" stroke-linecap="round"/>`}for(let i=0;i<14;i++){const x=R()*300,y=R()*300;o+=`<path d="M${f1(x)} ${f1(y)} q${f1(R()*60-30)} ${f1(R()*60-30)} ${f1(R()*120-60)} ${f1(R()*120-60)}" fill="none" stroke="#5b3a8f" stroke-width="1.6"/>`}for(let i=0;i<16;i++)o+=E(R()*300,R()*300,7,3,C.nuc,R()*180);return o},
+dr:()=>{let o=bg('#f7d1e1');for(let y=4;y<310;y+=24){o+=`<path d="M-20 ${y} q15 -5 30 0${' t30 0'.repeat(11)}" fill="none" stroke="#e47aac" stroke-width="16"/>`;for(let k=0;k<3;k++)o+=E(R()*300,y+12,11,2.6,C.nuc)}return o},
+hy:()=>{let o=bg('#cfb8e4');const P=[];for(let t=0;t<600&&P.length<15;t++){const x=20+R()*260,y=20+R()*260;if(P.every(p=>Math.hypot(p[0]-x,p[1]-y)>62))P.push([x,y])}P.forEach(([x,y])=>{const two=R()<.5;o+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${two?26:16}" ry="15" fill="#f8f0fc" stroke="#8f6cc0" stroke-width="2.5"/>`;(two?[x-11,x+11]:[x]).forEach(cx=>{o+=E(cx,y,9,10,'#e9a7cc')+E(cx,y,4,4,C.nuc)})});return o},
+fc:()=>{let o=bg('#f8d6e5');for(let y=-4;y<304;y+=13)o+=`<path d="M-20 ${y} q20 -5 40 0${' t40 0'.repeat(8)}" fill="none" stroke="#e68ab4" stroke-width="5"/>`;for(let k=0;k<9;k++){const x=R()*230,y=15+R()*270;for(let m=0;m<3;m++){const cx=x+m*24;o+=`<ellipse cx="${f1(cx)}" cy="${f1(y)}" rx="10" ry="8" fill="${C.white}" stroke="#b9709a" stroke-width="2"/>`+E(cx,y,4,4,C.nuc)}}return o},
+bo:()=>{const ost=(cx,cy,rm)=>{let q='';for(let r=rm;r>18;r-=15)q+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${r%30<15?'#f3e0ea':'#ead2df'}" stroke="#cf98b8" stroke-width="2"/>`;q+=`<circle cx="${cx}" cy="${cy}" r="16" fill="${C.white}" stroke="#a9668f" stroke-width="2.5"/>`;for(let r=rm-8;r>28;r-=15){const n=Math.round(r/12);for(let j=0;j<n;j++){const a=(j+R()*.6)/n*6.283;q+=E(cx+r*Math.cos(a),cy+r*Math.sin(a),6,2.6,'#4e2d72',a*57.3+90)}}return q};return bg('#ead2df')+ost(0,0,90)+ost(300,300,90)+ost(310,10,80)+ost(150,150,132)},
+sk:()=>{const id='p'+uid++;let o=stripes(id,.8)+bg('#f7d6e4');for(let y=4;y<300;y+=58){o+=`<rect x="-10" y="${y}" width="320" height="50" rx="8" fill="url(#${id})"/>`;for(let k=0;k<3;k++)o+=E(30+R()*240,y+(k%2?45:5),13,3.6,C.nuc)}return o},
+ca:()=>{const id='p'+uid++;let o=stripes(id,.4)+bg('#f7d6e4');[14,84,154,224].forEach((y,j)=>{if(j<3){const b=30+R()*190;o+=`<polygon points="${f1(b)},${y+40} ${f1(b+44)},${y+40} ${f1(b+96)},${y+74} ${f1(b+52)},${y+74}" fill="url(#${id})"/>`}o+=`<rect x="-10" y="${y}" width="320" height="46" rx="12" fill="url(#${id})"/>`;for(let k=0;k<2;k++)o+=E(50+k*120+R()*60,y+23,12,5.5,C.nuc);for(let k=0;k<2;k++){const x=20+k*140+R()*90;o+=`<path d="M${f1(x)} ${y} v15 h5 v16 h-5 v15" fill="none" stroke="#3f2380" stroke-width="3.5"/>`}});return o},
+sm:()=>{let o=bg('#f7d6e4');for(let j=0;j<16;j++){const y=j*20;for(let x=-(j%2)*65-R()*20;x<360;x+=130)o+=`<path d="M${f1(x-65)} ${y} Q${f1(x)} ${y-13} ${f1(x+65)} ${y} Q${f1(x)} ${y+13} ${f1(x-65)} ${y}Z" fill="#eb93bc" stroke="#cf6b9e" stroke-width="1.5"/>`+E(x,y,15,3.2,C.nuc)}return o},
+nv:()=>{let o=bg('#f2c8dc');for(let i=0;i<140;i++)o+=`<circle cx="${f1(R()*300)}" cy="${f1(R()*300)}" r="1.3" fill="#d49abb"/>`;for(let i=0;i<26;i++)o+=E(R()*300,R()*300,5,4.5,'#4b2a8c');const cx=150,cy=140;for(let j=0;j<6;j++){const a=j/6*6.283+R()*.5,L=80+R()*40,x=cx+L*Math.cos(a),y=cy+L*Math.sin(a);o+=`<line x1="${cx}" y1="${cy}" x2="${f1(x)}" y2="${f1(y)}" stroke="#7f57ba" stroke-width="8" stroke-linecap="round"/>`;for(const d of[-.5,.5])o+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+40*Math.cos(a+d))}" y2="${f1(y+40*Math.sin(a+d))}" stroke="#7f57ba" stroke-width="3" stroke-linecap="round"/>`}return o+`<path d="M${cx} ${cy} Q220 205 310 232" fill="none" stroke="#6a45a8" stroke-width="5"/><ellipse cx="${cx}" cy="${cy}" rx="40" ry="34" fill="#7f57ba"/><circle cx="148" cy="138" r="14" fill="#e6d8f6"/><circle cx="148" cy="138" r="4.5" fill="#33196b"/>`}
+};
+
+/* ---------- question bank ---------- */
+const T={
+ss:{n:'Simple squamous epithelium',f:'E',c:['Lines the air sacs of the lungs and the walls of capillaries','Thin, flat cells in one layer let gases and fluids pass through quickly'],w:'One layer of flat cells with flattened nuclei.'},
+sc:{n:'Simple cuboidal epithelium',f:'E',c:['Lines kidney tubules and covers the ovaries; secretes and absorbs'],w:'One layer of cube-shaped cells with round central nuclei, often ringing a lumen.'},
+col:{n:'Simple columnar epithelium',f:'E',c:['Lines the stomach and intestines, with goblet cells and microvilli'],w:'One layer of tall cells; nuclei line up near the base. Goblet cells and microvilli.'},
+ps:{n:'Pseudostratified columnar epithelium',f:'E',c:['Lines the respiratory passages; its cilia sweep mucus along','Looks layered because nuclei sit at different heights, but every cell touches the basement membrane'],w:'One layer that looks like several: staggered nuclei, cilia on top, goblet cells.'},
+ssq:{n:'Stratified squamous epithelium',f:'E',c:['Forms the outer layer of skin and lines the cheek and mouth','Many layers that stand up to friction and protect the surface'],w:'Many layers; cells flatten toward the surface.'},
+scu:{n:'Stratified cuboidal epithelium',f:'E',c:['Lines the larger ducts of sweat, salivary and mammary glands'],w:'Two or three layers of cube-shaped cells around a duct.'},
+sco:{n:'Stratified columnar epithelium',f:'E',c:['Found in part of the male urethra and in large gland ducts'],w:'Columnar cells on top of one or more layers of cuboidal cells.'},
+tr:{n:'Transitional epithelium',f:'E',c:['Stretches as the urinary bladder fills; also lines the ureters and urethra'],w:'Several layers with rounded, dome-shaped surface cells that flatten when stretched.'},
+ad:{n:'Adipose tissue',f:'C',c:['Stores fat, cushions organs and insulates beneath the skin'],w:'Large empty-looking fat cells with the nucleus pushed to the edge.'},
+ar:{n:'Areolar (loose) connective tissue',f:'C',c:['Binds the skin to the organs beneath and fills spaces between organs'],w:'Loose mesh of collagen and elastic fibers with scattered fibroblasts.'},
+dr:{n:'Dense regular connective tissue',f:'C',c:['Makes up tendons and ligaments, with collagen fibers in parallel rows'],w:'Tightly packed parallel collagen fibers with flat fibroblast nuclei in rows.'},
+hy:{n:'Hyaline cartilage',f:'C',c:['Covers the ends of long bones and forms the rings of the trachea'],w:'Smooth, glassy matrix with chondrocytes sitting in lacunae.'},
+fc:{n:'Fibrocartilage',f:'C',c:['Forms the shock-absorbing intervertebral discs'],w:'Chondrocytes in rows between thick bands of collagen fibers.'},
+bo:{n:'Bone',f:'C',c:['The most rigid connective tissue, built from osteons around a central canal'],w:'Concentric rings of matrix around a central canal, with osteocytes in lacunae.'},
+sk:{n:'Skeletal muscle',f:'M',c:['Voluntary, striated muscle attached to bones','Long cylindrical cells with many nuclei at the edge of each fiber'],w:'Long striated fibers with many nuclei at the edges.'},
+ca:{n:'Cardiac muscle',f:'M',c:['Striated, branched muscle joined by intercalated discs','Involuntary muscle found only in the wall of the heart'],w:'Branching striated cells, one central nucleus, dark intercalated discs.'},
+sm:{n:'Smooth muscle',f:'M',c:['Involuntary, non-striated muscle in the walls of blood vessels and hollow organs'],w:'Spindle-shaped cells with one central nucleus and no striations.'},
+nv:{n:'Nervous tissue',f:'M',c:['Made of neurons and neuroglia; carries electrical signals around the body'],w:'A large neuron cell body with dendrites and an axon, surrounded by small neuroglia.'}
+};
+const FAM={E:['ss','sc','col','ps','ssq','scu','sco','tr'],C:['ad','ar','dr','hy','fc','bo'],M:['sk','ca','sm','nv']};
+
+function field(inner){const id='f'+uid++;return `<svg viewBox="0 0 300 300" role="img"><defs><clipPath id="${id}"><circle cx="150" cy="150" r="138"/></clipPath><radialGradient id="${id}v"><stop offset=".72" stop-color="#2a0a24" stop-opacity="0"/><stop offset="1" stop-color="#2a0a24" stop-opacity=".45"/></radialGradient></defs><circle cx="150" cy="150" r="149" fill="#120716"/><g clip-path="url(#${id})">${inner}<rect width="300" height="300" fill="url(#${id}v)"/></g><circle cx="150" cy="150" r="139" fill="none" stroke="#4a2b55" stroke-width="5"/></svg>`}
+const IMG={"sk": "img/skeletal-muscle.jpg", "bo": "img/bone.jpg", "fc": "img/fibrocartilage.jpg", "hy": "img/hyaline.jpg", "dr": "img/dense-regular.jpg", "ar": "img/areolar.jpg", "ad": "img/adipose.jpg", "tr": "img/transitional.jpg", "ssq": "img/stratified-squamous.jpg", "sc": "img/simple-cuboidal.jpg", "ps": "img/pseudostratified.jpg", "col": "img/simple-columnar.jpg", "sco": "img/stratified-columnar.jpg", "scu": "img/stratified-cuboidal.jpg", "ss": "img/simple-squamous.jpg", "nv": "img/nervous-tissue.jpg", "sm": "img/smooth-muscle.jpg", "ca": "img/cardiac-muscle.jpg"};
+const cache={},mcache={};
+const micro=k=>mcache[k]||(mcache[k]=field(`<image href="${IMG[k]}" width="300" height="300" preserveAspectRatio="${k=='ps'?'xMinYMid':'xMidYMid'} slice"/>`));
+function pic(k){if(!cache[k]){s=[...k].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483646,7)+1;cache[k]=field(D[k]())}return cache[k]}
+const mystery=()=>field(bg('#3a1d45')+`<circle cx="90" cy="100" r="60" fill="#46234f"/><circle cx="210" cy="200" r="80" fill="#42214c"/><text x="150" y="195" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="140" fill="#ff8fc0">?</text>`);
+const view=(k,style)=>style!='draw'&&IMG[k]?micro(k):pic(k);
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=n=>n.toLocaleString('en-US');
+const PREFIX='tissuescope-v1-';
+const hasPeer=typeof Peer!='undefined';
+const PEERCFG=window.TS_PEER||{};
+
+/* =================================================================
+   HOST
+   ================================================================= */
+let st,peer=null,players={},qStart=0,hostReady=false;
+
+function build(){let q=[];for(const k in T){if(st.mode!='clue')q.push({k,t:'pic'});if(st.mode!='pic')T[k].c.forEach((c,ci)=>q.push({k,t:'clue',ci}))}shuf(q);if(st.count)q=q.slice(0,st.count);q.forEach(x=>{x.o=shuf([x.k,...shuf(FAM[T[x.k].f].filter(y=>y!=x.k)).slice(0,3)])});return q}
+const isLive=()=>st.play=='live';
+function newGame(){
+  st.qs=build();st.i=0;st.end=false;st.teams.forEach(t=>t.s=0);
+  for(const id in players){players[id].score=0;players[id].last=null;players[id].ans=null}
+  if(isLive()){st.lobby=true;openPeer();st.rev=false;st.pick=-1;st.left=st.secs;st.run=false;show()}
+  else{st.lobby=false;load(false)}
+}
+function load(run){st.rev=false;st.pick=-1;st.left=st.secs;st.run=run&&!!st.secs;qStart=performance.now();for(const id in players)players[id].ans=null;show()}
+
+function show(){
+  const q=st.qs[st.i],t=T[q.k],live=isLive();
+  $('prog').textContent=`Question ${st.i+1} of ${st.qs.length}`;
+  $('kind').textContent=q.t=='pic'?'Name the tissue':'Match the clue';
+  $('prompt').textContent=q.t=='pic'?'What tissue is under the microscope?':t.c[q.ci];
+  const showPic=q.t=='pic'||st.rev;
+  $('pic').innerHTML=showPic?view(q.k,st.style):mystery();
+  const svg=$('pic').firstElementChild;if(st.rev&&q.t=='clue')svg.classList.add('in');
+  const useM=st.style!='draw'&&IMG[q.k],ins=$('inset');ins.hidden=!(st.rev&&useM);if(!ins.hidden)ins.innerHTML=pic(q.k)+'Diagram';
+  const counts=[0,0,0,0];if(live)for(const id in players){const a=players[id].ans;if(a)counts[a.pick]++}
+  $('tiles').innerHTML=q.o.map((k,j)=>{let c='tile';if(st.rev)c+=k==q.k?' ok':j==st.pick?' no':' dim';return `<button class="${c}" data-j="${j}" style="--tc0:var(--t${'abcd'[j]})"><b>${'ABCD'[j]}</b><span>${T[k].n}</span>${live&&st.rev?`<em>${counts[j]}</em>`:''}</button>`}).join('');
+  const why=$('why');
+  if(st.rev){
+    const right=live||st.pick<0?'':q.o[st.pick]==q.k?'The class got it. ':'Not quite. ';
+    why.innerHTML=`${right}<strong>${t.n}.</strong> ${t.w}`+(live?board(5):'');
+  }else if(live){const n=connected().length,a=connected().filter(p=>p.ans).length;why.textContent=n?`${a} of ${n} answered`:'No players connected'}
+  else why.textContent='';
+  $('mainBtn').textContent=st.rev?(st.i==st.qs.length-1?'See final scores':'Next question'):'Reveal answer';
+  $('backBtn').hidden=live;$('backBtn').disabled=st.i==0;
+  $('setup').hidden=!st.setup;$('end').hidden=!st.end;$('lobby').hidden=!(st.lobby&&!st.setup);
+  $('foot').hidden=live;
+  if(st.end)renderEnd();
+  if(st.lobby)renderLobby();
+  tick();renderTeams();
+  if(live)sendAll();
+}
+function tick(){
+  const on=!!st.secs,b=$('bar'),cl=$('clock');
+  b.style.visibility=cl.style.visibility=on?'visible':'hidden';
+  $('timerBtn').hidden=!on||st.rev;
+  if(!on)return;
+  const p=st.left/st.secs,low=st.left<=5&&st.left>0;
+  $('barFill').style.width=(p*100).toFixed(1)+'%';
+  b.classList.toggle('low',low);cl.classList.toggle('low',low);
+  const out=st.left<=0&&!st.rev;cl.classList.toggle('out',out);
+  cl.textContent=out?"Time's up":Math.ceil(st.left);
+  $('timerBtn').textContent=st.run?'Pause timer':st.left<st.secs&&st.left>0?'Resume timer':st.left<=0?'Restart timer':'Start timer';
+}
+function reveal(j){
+  if(st.rev||st.lobby)return;
+  st.rev=true;st.pick=isLive()?-1:j;st.run=false;
+  if(isLive()){const q=st.qs[st.i],lim=(st.secs||20)*1000;
+    for(const id in players){const p=players[id],a=p.ans;
+      if(a&&q.o[a.pick]==q.k){const pts=Math.round(1000-500*Math.min(1,(a.t-qStart)/lim));p.score+=pts;p.last={ok:true,pts}}
+      else p.last={ok:false,pts:0,none:!a}}}
+  show();
+}
+function next(){if(st.lobby)return;if(!st.rev){reveal(-1);return}if(st.i<st.qs.length-1){st.i++;load(true)}else{st.end=true;show()}}
+function back(){if(st.i>0&&!isLive()){st.i--;load(false)}}
+function award(i,d){const t=st.teams[i];if(!t||isLive())return;t.s=Math.max(0,t.s+d);scores()}
+
+function ranked(){return Object.values(players).filter(p=>p.name).sort((a,b)=>b.score-a.score)}
+function connected(){return Object.values(players).filter(p=>p.conn&&p.conn.open)}
+function board(n){const L=ranked().slice(0,n);return L.length?`<ol class="board">${L.map((p,i)=>`<li><span>${i+1}. ${esc(p.name)}</span><span>${fmt(p.score)}</span></li>`).join('')}</ol>`:''}
+
+let teamKey='';
+function renderTeams(){
+  if(isLive()){
+    const html=`<div class="livechip">Code <b>${esc(st.code||'····')}</b> · ${connected().length} players</div>`;
+    if(teamKey!=html){teamKey=html;$('teams').innerHTML=html}return;
+  }
+  const key='T'+st.teams.map(t=>t.n).join('|');
+  if(teamKey!=key&&!$('teams').contains(document.activeElement)){teamKey=key;
+    $('teams').innerHTML=st.teams.map((t,i)=>`<div class="team" data-i="${i}"><input value="${esc(t.n)}" aria-label="Team ${i+1} name" id="tn${i}"><button class="minus" aria-label="Take a point">−</button><span class="sc" id="ts${i}">0</span><button class="plus" aria-label="Give a point">+</button></div>`).join('')}
+  scores();
+}
+function scores(){if(isLive())return;const top=Math.max(...st.teams.map(t=>t.s));st.teams.forEach((t,i)=>{const e=$('ts'+i);if(e){e.textContent=t.s;e.parentElement.classList.toggle('lead',top>0&&t.s==top)}})}
+function renderEnd(){
+  const L=isLive()?ranked().slice(0,10).map(p=>({n:p.name,s:p.score})):st.teams.map(t=>({n:t.n,s:t.s})).sort((a,b)=>b.s-a.s);
+  $('final').innerHTML=L.length?L.map((t,i)=>`<li><span>${i==0&&t.s>0?'Winner: ':`${i+1}. `}${esc(t.n)}</span><span>${fmt(t.s)}</span></li>`).join(''):'<li><span>No players yet</span><span></span></li>';
+}
+function renderLobby(){
+  $('joinUrl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
+  $('lobbyCode').textContent=st.code||'····';
+  const L=connected();
+  $('lobbyCount').textContent=L.length?`${L.length} player${L.length==1?'':'s'} joined`:'Waiting for players…';
+  $('lobbyNames').innerHTML=L.map(p=>`<span>${esc(p.name)}</span>`).join('');
+}
+
+/* --- live connection (host side) --- */
+function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function openPeer(){
+  if(!hasPeer){$('hostErr').textContent='The connection library did not load. Check the internet connection and reload.';return}
+  if(peer&&!peer.destroyed&&st.code){renderLobby();return}
+  st.code=newCode();$('hostErr').textContent='Connecting…';
+  peer=new Peer(PREFIX+st.code.toLowerCase(),PEERCFG);
+  peer.on('open',()=>{$('hostErr').textContent='';renderLobby();renderTeams()});
+  peer.on('connection',c=>{
+    c.on('data',d=>onMsg(c,d));
+    c.on('close',()=>{show()});
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e.type=='unavailable-id'){peer.destroy();peer=null;st.code='';openPeer();return}
+    if(e.type=='peer-unavailable')return;
+    $('hostErr').textContent='Connection problem: '+(e.type||'unknown')+'. Students may not be able to join; reload to try again.';
+  });
+}
+function onMsg(c,d){
+  if(!d||typeof d!='object')return;
+  if(d.t=='join'){
+    const id=String(d.pid||'').slice(0,40);if(!id)return;
+    const name=String(d.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+    const p=players[id]||(players[id]={score:0,last:null,ans:null});
+    p.name=name;p.conn=c;c.pid=id;
+    show();
+  }else if(d.t=='ans'){
+    const p=players[c.pid];if(!p||st.rev||st.lobby||st.end||d.q!==st.i||p.ans)return;
+    const pick=+d.pick;if(!(pick>=0&&pick<4))return;
+    p.ans={pick,t:performance.now()};
+    const all=connected();
+    if(all.length&&all.every(x=>x.ans))reveal(-1);else{sendOne(p);show()}
+  }
+}
+function stateFor(p,rk){
+  const q=st.qs[st.i];
+  const ph=st.end?'end':st.lobby?'lobby':st.rev?'rev':'q';
+  const m={t:'s',ph,i:st.i,n:st.qs.length,name:p.name,score:p.score,rank:rk,of:ranked().length,style:st.style};
+  if(ph=='q'||ph=='rev'){m.k=(q.t=='pic'||st.rev)?q.k:null;m.kind=q.t;m.prompt=q.t=='pic'?'What tissue is under the microscope?':T[q.k].c[q.ci];m.o=q.o.map(k=>T[k].n);m.ans=p.ans?p.ans.pick:-1;m.secs=st.secs;m.left=st.left}
+  if(ph=='rev'){m.correct=q.o.indexOf(q.k);m.last=p.last;m.why=T[q.k].n}
+  return m;
+}
+function sendOne(p){if(!p.conn||!p.conn.open)return;const L=ranked();try{p.conn.send(stateFor(p,L.indexOf(p)+1))}catch(e){}}
+function sendAll(){const L=ranked();L.forEach((p,i)=>{if(p.conn&&p.conn.open){try{p.conn.send(stateFor(p,i+1))}catch(e){}}})}
+
+/* --- host controls --- */
+function openSetup(){
+  st.setup=true;
+  $('g-'+st.play).checked=true;$('m-'+st.mode).checked=true;$('p-'+st.style).checked=true;$('c-'+st.count).checked=true;$('t-'+st.secs).checked=true;
+  draft=st.teams.map(t=>t.n);drawDraft();syncTeamBox();show();
+}
+let draft=[];
+function syncTeamBox(){$('teamBox').hidden=document.querySelector('input[name=play]:checked')?.value=='live'}
+function drawDraft(){$('teamList').innerHTML=draft.map((n,i)=>`<div><input id="dt${i}" value="${esc(n)}" aria-label="Team ${i+1} name"><button type="button" data-rm="${i}" aria-label="Remove team"${draft.length<2?' disabled':''}>×</button></div>`).join('');$('addTeam').disabled=draft.length>=6}
+
+function startHost(){
+  if(hostReady)return;hostReady=true;
+  $('host').hidden=false;$('landing').hidden=true;$('play').hidden=true;
+  document.title='Tissue Scope · Host';
+  $('setupForm').addEventListener('change',syncTeamBox);
+  $('teamList').addEventListener('input',e=>{const i=+e.target.id.slice(2);draft[i]=e.target.value});
+  $('teamList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b&&draft.length>1){draft.splice(+b.dataset.rm,1);drawDraft()}});
+  $('addTeam').onclick=()=>{if(draft.length<6){draft.push('Team '+(draft.length+1));drawDraft()}};
+  $('closeSetup').onclick=()=>{st.setup=false;show()};
+  $('setupForm').addEventListener('submit',e=>{e.preventDefault();const F=new FormData(e.target);st.play=F.get('play');st.mode=F.get('mode');st.style=F.get('style');st.count=+F.get('count');st.secs=+F.get('secs');st.teams=draft.map((n,i)=>({n:n.trim()||'Team '+(i+1),s:0}));st.setup=false;teamKey='';newGame()});
+  $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)reveal(+b.dataset.j)});
+  $('mainBtn').onclick=next;$('backBtn').onclick=back;
+  $('timerBtn').onclick=()=>{if(st.left<=0)st.left=st.secs;st.run=!st.run;tick()};
+  $('setupBtn').onclick=openSetup;
+  $('again').onclick=newGame;$('endSetup').onclick=()=>{st.end=false;openSetup()};
+  $('lobbyStart').onclick=()=>{st.lobby=false;load(true)};
+  $('lobbySetup').onclick=openSetup;
+  $('teams').addEventListener('click',e=>{const b=e.target.closest('button'),w=e.target.closest('.team');if(!b||!w)return;award(+w.dataset.i,b.classList.contains('plus')?1:-1)});
+  $('teams').addEventListener('input',e=>{const i=+e.target.id.slice(2);if(st.teams[i])st.teams[i].n=e.target.value});
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input')||st.setup)return;
+    const k=e.key.toLowerCase();
+    if(st.lobby){if(k=='enter'){e.preventDefault();$('lobbyStart').click()}return}
+    if(st.end){if(k==' '||k=='enter'){e.preventDefault();newGame()}return}
+    if(k==' '||k=='enter'||k=='arrowright'){e.preventDefault();if(k=='arrowright'&&!st.rev)return;next()}
+    else if(k=='arrowleft')back();
+    else if('abcd'.includes(k)&&k.length==1&&!isLive())reveal('abcd'.indexOf(k));
+    else if(k>='1'&&k<='6')award(+k-1,1);
+    else if(k=='p'&&st.secs&&!st.rev){if(st.left<=0)st.left=st.secs;st.run=!st.run;tick()}
+  });
+  let last=performance.now(),lastSend=0;
+  setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;
+    if(st.run&&!st.rev&&st.secs){st.left=Math.max(0,st.left-dt);if(st.left<=0){st.run=false;if(isLive()){reveal(-1);return}}tick();
+      if(isLive()&&now-lastSend>2000){lastSend=now;sendAll()}}},100);
+  st={play:hasPeer?'live':'teams',style:'micro',mode:'mix',count:20,secs:20,teams:[{n:'Team 1',s:0},{n:'Team 2',s:0}],qs:[],i:0,rev:false,pick:-1,left:20,run:false,end:false,setup:false,lobby:false,code:''};
+  newGame();
+}
+
+/* =================================================================
+   STUDENT
+   ================================================================= */
+let sp=null,sconn=null,me={pid:'',name:'',code:''},sState=null,joinTimer=0;
+function pid(){let v=store.get('ts-pid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('ts-pid',v)}return v}
+function startLanding(){
+  $('landing').hidden=false;$('host').hidden=true;$('play').hidden=true;
+  $('nameIn').value=store.get('ts-name')||'';
+  const m=location.hash.match(/^#([A-Za-z]{4})$/);if(m)$('codeIn').value=m[1].toUpperCase();
+  if(!hasPeer){$('joinErr').textContent='The game could not load its connection tool. Check your internet and reload.';$('joinBtn').disabled=true}
+}
+$('codeIn').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')});
+$('joinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const code=$('codeIn').value.trim().toUpperCase(),name=$('nameIn').value.trim().slice(0,16);
+  if(code.length!=4){$('joinErr').textContent='The code is 4 letters.';return}
+  if(!name){$('joinErr').textContent='Type your name.';return}
+  store.set('ts-name',name);me={pid:pid(),name,code};join();
+});
+function join(){
+  $('joinErr').textContent='Joining…';$('joinBtn').disabled=true;
+  clearTimeout(joinTimer);
+  joinTimer=setTimeout(()=>{fail("Couldn't find that game. Check the code with your teacher.")},12000);
+  if(sp&&!sp.destroyed){connectTo();return}
+  sp=new Peer(PEERCFG);
+  sp.on('open',connectTo);
+  sp.on('error',e=>{fail(e.type=='peer-unavailable'?"Couldn't find that game. Check the code with your teacher.":'Connection problem ('+(e.type||'unknown')+'). Try again.')});
+  sp.on('disconnected',()=>{try{sp.reconnect()}catch(e){}});
+}
+function connectTo(){
+  sconn=sp.connect(PREFIX+me.code.toLowerCase(),{reliable:true});
+  sconn.on('open',()=>{clearTimeout(joinTimer);sconn.send({t:'join',pid:me.pid,name:me.name});
+    $('landing').hidden=true;$('play').hidden=false;$('pName').innerHTML=`<b>${esc(me.name)}</b>`;pRender({ph:'lobby'})});
+  sconn.on('data',d=>{if(d&&d.t=='s'){sState=d;pRender(d)}});
+  sconn.on('close',lost);sconn.on('error',lost);
+}
+function fail(msg){clearTimeout(joinTimer);$('joinErr').textContent=msg;$('joinBtn').disabled=false;
+  if(!$('play').hidden){$('play').hidden=true;$('landing').hidden=false}}
+function lost(){
+  if($('play').hidden)return;
+  $('pBody').innerHTML=`<div class="big"><h2>Connection lost</h2><p>Your score is kept. Tap to rejoin.</p><button class="go" id="rejoin">Rejoin</button></div>`;
+  $('rejoin').onclick=()=>{$('pBody').innerHTML='<div class="big"><p>Rejoining…</p></div>';
+    clearTimeout(joinTimer);joinTimer=setTimeout(()=>lost(),12000);
+    if(!sp||sp.destroyed){sp=null;join()}else connectTo()};
+}
+let lastKey='';
+function pRender(d){
+  const body=$('pBody');
+  $('pScore').innerHTML=d.score!=null?`<b>${fmt(d.score)}</b> pts${d.rank?` · #${d.rank} of ${d.of}`:''}`:'';
+  const key=[d.ph,d.i,d.ans,d.ph=='rev'].join('/');
+  if(d.ph=='q'&&key==lastKey)return; // timer pings don't redraw
+  lastKey=key;
+  if(d.ph=='lobby'){body.innerHTML=`<div class="big"><h2>You're in!</h2><p>Watch the big screen. The game starts soon.</p></div>`;return}
+  if(d.ph=='end'){body.innerHTML=`<div class="big"><p>Final score</p><h2>${fmt(d.score||0)} points</h2><p>You finished #${d.rank} of ${d.of}</p></div>`;return}
+  const head=`<p class="muted" style="margin:0;text-align:center">Question ${d.i+1} of ${d.n}</p>`;
+  const pic=d.k?`<div class="pscope">${view(d.k,d.style)}</div>`:'';
+  if(d.ph=='q'){
+    const locked=d.ans>=0;
+    body.innerHTML=head+pic+`<p class="pprompt">${esc(d.prompt)}</p><div class="ptiles">${d.o.map((n,j)=>`<button class="tile${locked?(j==d.ans?' sel':' dim'):''}" data-j="${j}" style="--tc0:var(--t${'abcd'[j]})"${locked?' disabled':''}><b>${'ABCD'[j]}</b><span>${esc(n)}</span></button>`).join('')}</div>`+(locked?`<p class="muted" style="text-align:center;margin:0">Answer locked in. Wait for the reveal.</p>`:'');
+    body.querySelectorAll('.ptiles .tile').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;try{sconn.send({t:'ans',q:d.i,pick:j})}catch(e){}pRender(Object.assign({},d,{ans:j}))});
+    return;
+  }
+  if(d.ph=='rev'){
+    const L=d.last||{ok:false,pts:0,none:true};
+    body.innerHTML=head+`<div class="big${L.ok?'':' wrong'}"><h2>${L.ok?'Correct!':L.none?'No answer':'Not this time'}</h2><div class="pts">+${fmt(L.pts)}</div><p>Answer: <strong style="color:#fff">${esc(d.why)}</strong></p>${pic}</div>`;
+  }
+}
+
+/* ---------- route ---------- */
+function route(){if(location.hash=='#host')startHost();else if(!hostReady)startLanding()}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
