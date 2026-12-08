@@ -97,6 +97,10 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px;co
 @media(min-width:720px){.joinbig{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .url{font:700 clamp(20px,2.4vw,28px)/1.2 Outfit,sans-serif;overflow-wrap:anywhere;margin:4px 0 14px}
 .code{font:800 clamp(64px,9vw,120px)/1 Outfit,sans-serif;letter-spacing:.08em;color:var(--pink)}
+.coderow{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.qr{background:#fff;padding:10px;border-radius:14px;width:clamp(150px,16vw,200px);line-height:0}
+.qr svg{display:block;width:100%;height:auto}
+.qrnote{font-size:15px;color:var(--soft);margin:6px 0 0}
 .names{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:120px}
 .names span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:16px}
 .muted{color:var(--soft)}
@@ -197,7 +201,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px;co
       <p class="muted" style="margin:0">On your phone or laptop, go to</p>
       <p class="url" id="joinUrl"></p>
       <p class="muted" style="margin:0">and enter the code</p>
-      <div class="code" id="lobbyCode">····</div>
+      <div class="coderow"><div class="code" id="lobbyCode">····</div><div><div class="qr" id="qr" hidden></div><p class="qrnote" id="qrNote" hidden>Or scan to join</p></div></div>
       <p class="err" id="hostErr"></p>
     </div>
     <div>
@@ -216,6 +220,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px;co
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 /* ---------- drawings ---------- */
@@ -381,6 +386,9 @@ function renderEnd(){
 function renderLobby(){
   $('joinUrl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
   $('lobbyCode').textContent=st.code||'····';
+  const qr=$('qr');
+  if(st.code&&typeof qrcode!='undefined'){if(qr.dataset.code!=st.code){const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'#'+st.code);q.make();qr.innerHTML=q.createSvgTag(6,2);qr.dataset.code=st.code}qr.hidden=false;$('qrNote').hidden=false}
+  else{qr.hidden=true;$('qrNote').hidden=true}
   const L=connected();
   $('lobbyCount').textContent=L.length?`${L.length} player${L.length==1?'':'s'} joined`:'Waiting for players…';
   $('lobbyNames').innerHTML=L.map(p=>`<span>${esc(p.name)}</span>`).join('');
@@ -488,7 +496,7 @@ function pid(){let v=store.get('ts-pid');if(!v){v=Math.random().toString(36).sli
 function startLanding(){
   $('landing').hidden=false;$('host').hidden=true;$('play').hidden=true;
   $('nameIn').value=store.get('ts-name')||'';
-  const m=location.hash.match(/^#([A-Za-z]{4})$/);if(m)$('codeIn').value=m[1].toUpperCase();
+  const m=location.hash.match(/^#([A-Za-z]{4})$/);if(m){$('codeIn').value=m[1].toUpperCase();if(!$('nameIn').value)setTimeout(()=>$('nameIn').focus(),50)}
   if(!hasPeer){$('joinErr').textContent='The game could not load its connection tool. Check your internet and reload.';$('joinBtn').disabled=true}
 }
 $('codeIn').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')});
